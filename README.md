@@ -1,36 +1,90 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AEGIS QUANT
 
-## Getting Started
+Single-page marketing site for a fictional quantitative wealth manager. The
+hero is a React Three Fiber "data city": 1,000 instanced bars that rise into a
+skyline, grow as you scroll, light up from chart hover, and seal into a single
+block in the security section.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router, static prerender)
+- React 19, React Three Fiber 9, three 0.187, Drei
+- GSAP 3 + ScrollTrigger (pinned Growth Metrics)
+- Tailwind CSS 4 (`@tailwindcss/postcss`) plus a token-based stylesheet
+- Outfit / Inter / Space Mono via `next/font`
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build
+npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Layout
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Path | Purpose |
+| --- | --- |
+| `app/page.tsx` | Section composition, layer order, skip link |
+| `app/globals.css` | Tokens, layout, scrim, responsive + reduced-motion rules |
+| `components/DataCity/` | Canvas shell, instanced city, camera, raycast, shaders |
+| `components/DataCity/shaders/` | GLSL: bar vertex/fragment, tube, backdrop, simplex noise |
+| `hooks/useCityData.ts` | Deterministic skyline, connections, chart groups, metrics |
+| `lib/citySignals.ts` | Mutable signal bus between DOM sections and the frame loop |
+| `components/sections/` | Hero, Growth Metrics, Market Insights, Security, About, CTA, Footer |
+| `components/Charts.tsx` | Lazily mounted SVG charts; hover/focus drives bar highlights |
+| `components/DataStream.tsx` | 300-particle canvas streams in the team portraits |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The canvas is a fixed, `aria-hidden`, pointer-transparent layer at `z-0`; all
+content sits above it in `.page-layer`. It pauses via `frameloop="never"` when
+no `[data-city-visible]` section is in view or the tab is hidden, caps DPR at
+1.75, and renders a static gradient if WebGL is unavailable.
 
-## Learn More
+## Intentional deviations from the brief
 
-To learn more about Next.js, take a look at the following resources:
+1. **TAA → MSAA.** `@react-three/postprocessing` 3.2.2 does not export a TAA
+   effect. The renderer uses `antialias: true` (MSAA) plus a DPR cap of 1.75.
+2. **Edge-glow formula.** The brief's
+   `step(0.01, 1.0 - distance(vUv.xy, vec2(0.5)))` is constant `1.0` (UV
+   distance never exceeds ~0.708), so it cannot draw an edge. `barFragment.ts`
+   uses an inset-edge mask in the same accent colour and documents why.
+3. **50 ms stagger.** Applied literally, 1,000 bars would take 50 s to launch.
+   Bars are grouped into 24 centre-out buckets of 50 ms (~1.2 s launch window)
+   while each bar still rises over 1.8 s with easeOutCubic.
+4. **"Volumetric" fog.** Implemented as a depth + simplex-noise term in the bar
+   shader plus a noise backdrop plane, not raymarching — the brief's density
+   (0.03) is preserved. Disabled under 768 px.
+5. **Extra conversion band.** A small `#start` section between About and the
+   footer gives both "Start Investing" CTAs a real destination. Remove
+   `StartInvesting` from `app/page.tsx` if the section list must be exactly the
+   six named in the brief.
+6. **Highlight timing.** The 400 ms is treated as the highlight transition
+   (exponential lerp), not a 400 ms auto-expiry, so bars stay lit while a chart
+   is hovered or focused.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Accessibility & performance checks
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+With a production server on port 3100 (`npx next start -p 3100`):
 
-## Deploy on Vercel
+```bash
+node scripts/qa-check.mjs     # signals, keyboard order, fallback, reduced motion, screenshots
+node scripts/a11y-check.mjs   # axe-core WCAG 2.1 A/AA + best practice, CLS/LCP
+node scripts/lcp-check.mjs    # first-load LCP element and paint timeline
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Latest results: axe reports **0 violations**, initial-viewport CLS **0**,
+first-load LCP **~0.8 s** (software WebGL, local static server), no horizontal
+overflow at 390 px, reduced-motion final states render with `animation: none`,
+and the WebGL fallback replaces the canvas with a static gradient.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Screenshots are written to `shots/` (git-ignored) and are only for local
+verification. Puppeteer and axe-core are dev-only; `npm i -D puppeteer axe-core`
+restores them if removed before deployment.
+
+## Credit
+
+The footer includes the required visible credit link, “Motion by AnimatedWebs”,
+pointing at
+`https://animatedwebs.com/templates/ascendflow-data-city-hero?ref=credit`.
+Keep it visible on any published build.

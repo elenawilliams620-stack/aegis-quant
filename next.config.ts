@@ -1,17 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Keep Turbopack scoped to this repo: C:\Users\musaz has an unrelated
+  // package-lock.json that it would otherwise try to walk up into.
   turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
+    root: __dirname,
   },
+  reactStrictMode: true,
+  poweredByHeader: false,
 };
 
 export default nextConfig;
