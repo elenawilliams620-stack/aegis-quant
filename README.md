@@ -22,6 +22,20 @@ npm run build
 npm start
 ```
 
+## Deploy
+
+- Repository: <https://github.com/elenawilliams620-stack/aegis-quant>
+- Production: <https://aegis-quant-omega.vercel.app> (Vercel team `elena-d84d`)
+- The build is fully static; no runtime environment variables are required.
+- `metadataBase` resolves from `NEXT_PUBLIC_SITE_URL`, then Vercel's
+  `VERCEL_PROJECT_PRODUCTION_URL`, then the production URL above. Set
+  `NEXT_PUBLIC_SITE_URL` and redeploy when a custom domain is attached.
+- A custom domain was not purchased; names checked were `aegisquant.io`,
+  `aegisquant.co`, `aegisquant.ai`, and `getaegisquant.com` (all unregistered),
+  while `aegisquant.com` / `.net` / `.app` / `.dev` were taken. The CTA address
+  `desk@aegisquant.example` is a reserved-name placeholder to update with the
+  real inbox.
+
 ## Layout
 
 | Path | Purpose |

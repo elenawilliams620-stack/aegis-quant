@@ -23,8 +23,15 @@ const spaceMono = Space_Mono({
   display: "swap",
 });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "https://aegis-quant-omega.vercel.app");
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://aegisquant.example"),
+  metadataBase: new URL(siteUrl),
+  alternates: { canonical: "/" },
   title: "AEGIS QUANT — Your Financial Future, Illuminated.",
   description:
     "AEGIS QUANT pairs high-speed copy trading with institutional-grade data analysis and transparent wealth management. See the market as a system, not a guess.",
@@ -40,6 +47,7 @@ export const metadata: Metadata = {
     title: "AEGIS QUANT — Your Financial Future, Illuminated.",
     description:
       "High-speed copy trading, transparent data analysis, and wealth management built on one system of record.",
+    url: "/",
     type: "website",
     siteName: "AEGIS QUANT",
   },
